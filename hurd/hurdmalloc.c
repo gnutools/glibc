@@ -316,7 +316,7 @@ realloc (void *old_base, size_t new_size)
 	header_t h;
 	free_list_t fl;
 	int i;
-	unsigned int old_size;
+	size_t old_size;
 	char *new_base;
 
 	if (old_base == 0)
@@ -346,7 +346,7 @@ realloc (void *old_base, size_t new_size)
 	 * Free list with index i contains blocks of size
 	 * 2 ^ (i + * LOG2_MIN_SIZE) including header.
 	 */
-	old_size = (1 << (i + LOG2_MIN_SIZE)) - HEADER_SIZE;
+	old_size = (1UL << ((size_t) i + LOG2_MIN_SIZE)) - HEADER_SIZE;
 
 	if (new_size <= old_size
 	    && new_size > (((old_size + HEADER_SIZE) >> 1) - HEADER_SIZE))
@@ -360,7 +360,7 @@ realloc (void *old_base, size_t new_size)
 	new_base = malloc(new_size);
 	if (new_base)
 	  memcpy (new_base, old_base,
-		  (int) (old_size < new_size ? old_size : new_size));
+		  old_size < new_size ? old_size : new_size);
 
 	if (new_base || new_size == 0)
 	  /* Free OLD_BASE, but only if the malloc didn't fail.  */
